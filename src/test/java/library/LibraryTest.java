@@ -75,4 +75,54 @@ class LibraryTest {
             }
         }
     }
+
+@Test
+void cannotLendAnUnavailableCopy() {
+    library.lend("M-01", "C-001", DAY);
+
+    assertThrows(IllegalStateException.class,
+        () -> library.lend("M-01", "C-001", DAY));
+}
+
+@Test
+void memberCannotBorrowMoreThanFiveCopies() {
+    for (int i = 1; i <= 5; i++) {
+        String inventoryNumber = "C-00" + i;
+        library.addCopy(ISBN, inventoryNumber);
+        library.lend("M-01", inventoryNumber, DAY);
+    }
+
+    library.addCopy(ISBN, "C-006");
+
+    assertThrows(IllegalStateException.class,
+        () -> library.lend("M-01", "C-006", DAY));
+}
+
+@Test
+void returningACopyMakesItAvailableAgain() {
+    library.lend("M-01", "C-001", DAY);
+
+    library.returnCopy("C-001", DAY.plusDays(2));
+
+    assertTrue(library.findCopy("C-001").isAvailable());
+}
+
+@Test
+void cannotReturnACopyThatIsNotOnLoan() {
+    assertThrows(IllegalStateException.class,
+        () -> library.returnCopy("C-001", DAY));
+}
+
+@Test
+void unknownMemberCannotBorrow() {
+    assertThrows(IllegalArgumentException.class,
+        () -> library.lend("M-99", "C-001", DAY));
+}
+
+@Test
+void unknownCopyCannotBeFound() {
+    assertThrows(IllegalArgumentException.class,
+        () -> library.findCopy("C-999"));
+}
+
 }
