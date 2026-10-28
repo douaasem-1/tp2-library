@@ -3,7 +3,7 @@ package library;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDate;
-
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -123,6 +123,14 @@ void unknownMemberCannotBorrow() {
 void unknownCopyCannotBeFound() {
     assertThrows(IllegalArgumentException.class,
         () -> library.findCopy("C-999"));
+}
+
+@Test
+void searchByTitleIsCaseInsensitive() {
+    List<Book> results = library.searchByTitle("software");
+
+    assertEquals(1, results.size());
+    assertEquals("Software Engineering", results.get(0).getTitle());
 }
 
 }
