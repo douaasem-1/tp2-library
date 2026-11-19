@@ -1,0 +1,44 @@
+@startuml
+left to right direction
+
+actor User
+actor Member
+actor Librarian
+actor "Mail server" as Mail <<system>>
+
+User <|-- Member
+User <|-- Librarian
+
+rectangle "Library system" {
+
+  usecase "Search the catalog" as Search
+  usecase "Reserve a book" as Reserve
+  usecase "Renew a loan" as Renew
+  usecase "Register a loan" as Loan
+  usecase "Check borrowing rights" as Check
+  usecase "Register a return" as Return
+  usecase "Suspend the member" as Suspend
+  usecase "Manage the catalog" as Manage
+
+  Renew ..> Check : <<include>>
+  Loan ..> Check : <<include>>
+
+  Suspend ..> Return : <<extend>>
+
+  note right of Return
+    condition: {returned late}
+    extension point: late return
+  end note
+}
+
+User -- Search
+Member -- Reserve
+Member -- Renew
+
+Librarian -- Loan
+Librarian -- Return
+Librarian -- Manage
+
+Mail -- Reserve
+
+@enduml

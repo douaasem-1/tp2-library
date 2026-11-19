@@ -1,0 +1,38 @@
+@startuml
+!pragma layout smetana
+
+|Librarian|
+start
+:Scan member card;
+
+|System|
+:Check borrowing rights;
+if (Rights valid?) then (no [3a])
+  |Librarian|
+  :Inform member (rights refused);
+  stop
+else (yes)
+endif
+
+repeat
+  |Librarian|
+  :Scan book copy;
+  |System|
+  :Check copy availability and reservations;
+  if (Reserved for another member?) then (yes [5a])
+    |Librarian|
+    :Refuse loan of this copy;
+  else (no)
+    |System|
+    :Register the loan;
+    :Update copy status to loaned;
+  endif
+repeat while (Another copy to borrow?) is (yes) not (no)
+
+|System|
+:Generate loan receipt;
+
+|Librarian|
+:Hand receipt and books to member;
+stop
+@enduml

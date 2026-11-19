@@ -1,0 +1,32 @@
+@startuml
+!pragma layout smetana
+
+|Librarian|
+start
+repeat
+  :Scan returned book copy;
+
+  |System|
+  :Retrieve active loan record;
+  if (Returned after due date?) then (yes [late return])
+    :Execute <<extend>> Suspend the member;
+  else (no)
+  endif
+
+  :Close loan record;
+
+  if (Book reserved by another member?) then (yes)
+    :Set copy status to "On Hold";
+    :Notify reserving member via Mail server;
+    |Librarian|
+    :Place copy on reservation shelf;
+  else (no)
+    |System|
+    :Set copy status to "Available";
+    |Librarian|
+    :Place copy on return cart;
+  endif
+repeat while (Another copy returned?) is (yes) not (no)
+
+stop
+@enduml
